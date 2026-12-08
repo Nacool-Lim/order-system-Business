@@ -79,3 +79,7 @@ Bot Token、Supabase server key、CRON_SECRET 請設為 Secret/Sensitive，僅�
 - 此次僅有模擬 Telegram API 的測試與回滾資料庫驗證；填好金鑰後還需用一張「測試勿出貨」訂單驗證手機實際收到通知。
 
 總管理台提供「查詢 Telegram 群組 ID」：在 Vercel 設定 Bot Token 並重新部署後，總管理員可查閱 Bot 最近更新中涉及的聊天室 ID 與名稱，不回傳訊息內容或 Token；店家管理員無權使用。此操作不修改或刪除 webhook。
+
+## 管理台登入回跳修正
+
+Supabase signInWithOtp 的 emailRedirectTo 必須放在 options 內；修正後登入信導向 /admin。舊連結若仍在根路徑帶有登入 hash/code，auth-redirect.js 會在同源轉送到 /admin 讓 Supabase SDK 完成 session，不記錄或傳送登入資訊至其他來源。寄信限流會顯示中文提示，不自動重寄。

@@ -1,4 +1,5 @@
 import {api,esc,money} from './client.js';
+import {sendAdminSignIn,loginError} from './admin-auth.js';
 const msg=document.querySelector('#message');let client,session,shops=[],selected,isAdmin=false,loadingVersion=0;
 const tell=(value,error=false)=>{msg.textContent=value;msg.className=error?'error':'success';};
 async function call(action,shop,data){if(!session)throw Error('請先登入');const {data:current}=await client.auth.getSession();session=current.session;if(!session)throw Error('登入已過期');return api('manage',{p_action:action,p_shop:shop||null,p_data:data||{}},session.access_token);}
@@ -20,7 +21,7 @@ if(e.target.classList.contains('retryNotification')){
 if(e.target.classList.contains('removeMember'))run(async()=>{await call('remove_member',selected,{email:e.target.dataset.email});await detail();});});
 document.querySelector('#create').onclick=()=>document.querySelector('#createDialog').showModal();document.querySelector('#cancelCreate').onclick=()=>document.querySelector('#createDialog').close();let creating=false;
 document.querySelector('#createForm').onsubmit=e=>{e.preventDefault();if(creating)return;creating=true;run(async()=>{try{const shop=await call('create',null,Object.fromEntries(new FormData(e.target)));selected=shop.id;document.querySelector('#createDialog').close();e.target.reset();await refresh();}finally{creating=false;}});};
-document.querySelector('#loginForm').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;try{const {error}=await client.auth.signInWithOtp({email:document.querySelector('#email').value,emailRedirectTo:location.origin+'/admin'});if(error)throw error;tell('登入連結已寄出，請到 Email 點擊。');}catch(e){tell(e.message,true);}finally{b.disabled=false;}};
+document.querySelector('#loginForm').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;try{const {error}=await sendAdminSignIn(client,document.querySelector('#email').value,location.origin);if(error)throw error;tell('登入連結已寄出。請在要使用管理台的同一個瀏覽器開啟信中連結；若要由右側共用瀏覽器操作，請將連結複製到右側網址列。');}catch(e){tell(loginError(e),true);}finally{b.disabled=false;}};
 document.querySelector('#logout').onclick=async()=>{await client.auth.signOut();location.reload();};
 try{const cfg=await api('config');client=window.supabase.createClient(cfg.url,cfg.key);const {data,error}=await client.auth.getSession();if(error)throw error;session=data.session;if(session){document.querySelector('#login').classList.add('hidden');document.querySelector('#dashboard').classList.remove('hidden');document.querySelector('#logout').classList.remove('hidden');document.querySelector('#account').textContent=session.user.email;await refresh();}client.auth.onAuthStateChange((event,newSession)=>{if(event==='SIGNED_IN'&&!session&&newSession)location.reload();});}catch(e){tell(e.message,true);}
 

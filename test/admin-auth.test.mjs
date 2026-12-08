@@ -1,0 +1,7 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import vm from 'node:vm';import {sendAdminSignIn,loginError} from '../public/admin-auth.js';
+test('magic link redirects to admin via Supabase options object',async()=>{let actual;await sendAdminSignIn({auth:{signInWithOtp:async args=>{actual=args;return {error:null};}}},'owner@example.com','https://shop.example');assert.deepEqual(actual,{email:'owner@example.com',options:{emailRedirectTo:'https://shop.example/admin'}});});
+const bridge=await readFile(new URL('../public/auth-redirect.js',import.meta.url),'utf8');
+function route(pathname,hash='',search=''){let target;vm.runInNewContext(bridge,{URLSearchParams,window:{location:{pathname,hash,search,replace:value=>{target=value;}}}});return target;}
+test('old root callback preserves auth response while routing only to same-origin admin',()=>{assert.equal(route('/','#access_token=example&refresh_token=sample'),'/admin#access_token=example&refresh_token=sample');assert.equal(route('/','','?code=sample'),'/admin?code=sample');});
+test('regular storefront and LIFF parameters do not become admin callbacks',()=>{assert.equal(route('/'),undefined);assert.equal(route('/s/new-dagang','#access_token=example'),undefined);assert.equal(route('/','','?liff.state=example'),undefined);});
+test('email throttling is shown with a useful localized explanation',()=>assert.match(loginError({status:429,message:'email rate limit exceeded'}),/暫時不要重複寄送/));
