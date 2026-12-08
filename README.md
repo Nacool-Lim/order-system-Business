@@ -1,62 +1,29 @@
-# LINE 線上點餐系統 (輕量版)
+# 商用多店訂餐系統
 
-一個輕量級、基於 Vue.js + Tailwind CSS 的線上點餐系統，專為 LINE LIFF 設計，但也可直接在瀏覽器運行。
-支援多店家切換、購物車、客製化選項，並預設整合 Google Apps Script (GAS) 作為後端。
+一個 Vercel 專案，一個 Supabase PostgreSQL 資料庫，多間店家的菜單、訂單與管理權限互相隔離。千葉系統使用另一個 GitHub/Vercel/Supabase 專案。
 
-## ✨ 特色
+## 使用
 
-- **輕量級**: 無需編譯 (No Build Steps)，直接開啟 `index.html` 即可運作。
-- **多店家支援**: 透過 URL 參數載入不同店家菜單 (由 `store_data.js` 管理)。
-- **LINE LIFF 整合**: 自動抓取使用者 LINE 資料 (需設定 LIFF ID)。
-- **Demo 模式 (GitHub Pages Ready)**: 若無後端連線，自動切換至演示模式，模擬下單流程。
+- `/` 店家入口；`/s/new-dagang`、`/s/lin-mama`、`/s/ginza-pudding` 為三個初始店家。
+- `/admin` 使用 Supabase Email 登入連結。總管理員可建立新店、授權/撤銷店家帳號、管理各店菜單、營業狀態與最近 100 筆訂單。
+- 新店預設關閉接單、無菜單，不含虛構價格。新增菜單後由管理員開放。
+- 客人無需登入。資料庫依商品 ID 重新計價，跨店餐點無法送單。同一店的相同 request ID 重送回傳原訂單。
+- 尚無金流、推播、配送排程與跨裝置顧客歷史。店家須在後台重新整理接收訂單。此版不沿用千葉的 LINE LIFF ID。
 
-## 🚀 快速開始
+## 部署
 
-### 1. 線上預覽 (GitHub Pages)
+Node.js 22+。`npm test`、`npm run build`。Vercel 以 `vercel.json` 建置靜態頁與 Node.js API。
 
-直接點擊 Settings -> Pages 開啟 GitHub Pages，即可預覽。
+環境變數見 `.env.example`。前端僅使用 publishable key；此版不需要 service-role key。
 
-- **預設店家**: `index.html`
-- **王府肉燥飯**: `index.html?store=wangfu`
-- **桃樂絲手作便當**: `index.html?store=dorothy`
+新資料庫執行 `supabase/schema.sql` 一次。管理權限存在未公開的 `business_private` schema，所有表啟用 RLS 且不授予瀏覽器直接表存取。public RPC wrappers 為 SECURITY INVOKER；private privileged management 函式強制驗證 auth.uid() 及店家 membership，總管理員透過已驗證 auth.users Email 與 admins 名單比對。
 
-### 2. 本地執行
+Supabase Auth 的 Site URL 設為正式網站，Redirect URLs 加上正式 `/admin`。登入連結不得導向預設 localhost。Email 寄送受 Supabase 內建寄件服務額度限制，對外營運需設定自己的 SMTP。
 
-Clone 此專案，直接用瀏覽器開啟 `index.html`。
+部署初始總管理員為專案擁有人提供的 Email（見資料庫 admins）；該 Email 完成首次登入即可管理全部店家。店家管理員需先登入驗證 Email，再由總管理員授權到個別店家。
 
-```bash
-git clone https://github.com/YourUsername/your-repo.git
-# 直接點擊 index.html
-```
+## 隔離與限制
 
-## 🛠️ 設定說明
+共用一個實體資料庫，並非每店獨立 PostgreSQL。Private 函式固定 search_path，所有店家管理操作強制檢查授權，不信任前端分頁。匿名只能讀取公開店家菜單與下單，不能查閱訂單。訂單編號為整個商用平台流水號；私密訂單 ID 不出現在公共目錄。
 
-### 菜單資料 (`store_data.js`)
-
-所有店家資料、菜單、主題顏色都定義在 `store_data.js` 中。你可以自由新增或修改：
-
-```javascript
-const DATABASES = {
-    'my-store': {
-        name: '我的新店家',
-        theme: { primary: '#FF0000' },
-        menu: [...]
-    }
-};
-```
-
-### 後端串接 (Google Sheets)
-
-若要啟用真實下單功能：
-
-1.  將 `backend/Code_GoogleAppsScript.gs` 的內容複製到 Google Apps Script 專案。
-2.  部署為網路應用程式 (Web App)，權限設為 `Anyone (任何人)`。
-3.  將取得的 URL 填入 `index.html` 的 `CONFIG.API_URL`。
-
-## 📱 截圖
-
-*(建議在此處放入 demo 截圖)*
-
-## 📄 授權 (License)
-
-MIT
+資料庫 schema 不應用到既有千葉專案。本次無搬移舊訂單。舊服務的部署版本和 Git 歷史仍可能保留先前程式；此分支目前檔案已移除舊串接。
