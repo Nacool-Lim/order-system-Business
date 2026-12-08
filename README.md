@@ -16,7 +16,7 @@ Node.js 22+。`npm test`、`npm run build`。Vercel 以 `vercel.json` 建置靜�
 
 環境變數見 `.env.example`。前端僅使用 publishable key；此版不需要 service-role key。
 
-新資料庫執行 `supabase/schema.sql` 一次。管理權限存在未公開的 `business_private` schema，所有表啟用 RLS 且不授予瀏覽器直接表存取。public RPC wrappers 為 SECURITY INVOKER；private privileged management 函式強制驗證 auth.uid() 及店家 membership，總管理員透過已驗證 auth.users Email 與 admins 名單比對。
+新資料庫依序執行 `supabase/schema.sql` 與 `supabase/frozen_delivery.sql` 各一次。管理權限存在未公開的 `business_private` schema，所有表啟用 RLS 且不授予瀏覽器直接表存取。public RPC wrappers 為 SECURITY INVOKER；private privileged management 函式強制驗證 auth.uid() 及店家 membership，總管理員透過已驗證 auth.users Email 與 admins 名單比對。
 
 Supabase Auth 的 Site URL 設為正式網站，Redirect URLs 加上正式 `/admin`。登入連結不得導向預設 localhost。Email 寄送受 Supabase 內建寄件服務額度限制，對外營運需設定自己的 SMTP。
 
@@ -27,3 +27,9 @@ Supabase Auth 的 Site URL 設為正式網站，Redirect URLs 加上正式 `/adm
 共用一個實體資料庫，並非每店獨立 PostgreSQL。Private 函式固定 search_path，所有店家管理操作強制檢查授權，不信任前端分頁。匿名只能讀取公開店家菜單與下單，不能查閱訂單。訂單編號為整個商用平台流水號；私密訂單 ID 不出現在公共目錄。
 
 資料庫 schema 不應用到既有千葉專案。本次無搬移舊訂單。舊服務的部署版本和 Git 歷史仍可能保留先前程式；此分支目前檔案已移除舊串接。
+
+## 新大港冷凍宅配
+
+香腸一斤10條 $250、大腸一斤5條 $225。黑貓冷凍宅配，商品滿 $3,000 免運，未滿運費 $160，貨到付款。運費由資料庫依店家設定計算並隨訂單保存，修改商品名稱或價格不會影響舊訂單。前台顯示商品小計、運費、到付總額與免運差額。
+
+`test/frozen_delivery.sql` 以交易測試實際訂單寫入後回滾，不保留測試訂單。
