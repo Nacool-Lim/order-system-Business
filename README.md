@@ -43,3 +43,7 @@ Supabase Auth 的 Site URL 設為正式網站，Redirect URLs 加上正式 `/adm
 客戶頁左上角只回到本店，公開根目錄不列出店家，directory API 與匿名資料庫 directory RPC 已停用。總管理員透過登入後 business_manage(list) 切換店家。
 
 送單包含 UUID 相容處理、同店 sessionStorage 保留重試識別碼、25 秒等待上限。錯誤會顯示在送單按鈕旁並移入可見範圍，成功只有在取得資料庫回條後才顯示，會捲回頂端並顯示大字訂單編號。LINE 手機環境仍需在部署後實機複測。
+
+## 觸控加減數量
+
+商品區域與加減按鈕使用 touch-action: manipulation，避免連點被辨識為雙擊縮放；按鈕至少 44px，保留手勢捲動與雙指縮放。手機輸入欄位為 16px，避免 iOS 聚焦輸入欄位時自動放大。
