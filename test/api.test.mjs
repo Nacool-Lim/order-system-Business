@@ -7,3 +7,4 @@ test('management forwards the user token rather than a privileged key',async()=>
 test('unknown actions cannot invoke arbitrary RPC',async()=>{assert.equal((await invoke({query:{action:'delete_everything'}},()=>{throw Error();})).code,404);});
 test('database internals are not returned in errors',async()=>{const r=await invoke({},async()=>({ok:false,status:400,json:async()=>({message:'secret internal SQL',code:'XX000'})}));assert.equal(r.code,400);assert.doesNotMatch(r.data.error,/secret/);});
 test('database failure does not return a fake successful order',async()=>{assert.equal((await invoke({},async()=>{throw Error();})).code,503);});
+test('public store directory is not exposed by the API',async()=>{assert.equal((await invoke({query:{action:'directory'}},()=>{throw Error('must not enumerate shops');})).code,404);});
