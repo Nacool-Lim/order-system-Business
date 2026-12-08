@@ -77,3 +77,5 @@ Bot Token、Supabase server key、CRON_SECRET 請設為 Secret/Sensitive，僅�
 - sent 是 Telegram API 已接受，不代表店家已讀。Telegram 沒有此 API 的通用 exactly-once 保證，不能承諾人工補送後永遠不重複。
 - API 回傳給客人不包含任何 Bot Token、chat routing 或 server key。通知只送已明確設定的店家目的地，內容為純文字並限制長度。
 - 此次僅有模擬 Telegram API 的測試與回滾資料庫驗證；填好金鑰後還需用一張「測試勿出貨」訂單驗證手機實際收到通知。
+
+總管理台提供「查詢 Telegram 群組 ID」：在 Vercel 設定 Bot Token 並重新部署後，總管理員可查閱 Bot 最近更新中涉及的聊天室 ID 與名稱，不回傳訊息內容或 Token；店家管理員無權使用。此操作不修改或刪除 webhook。
