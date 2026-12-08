@@ -1,1 +1,47 @@
-{"buildCommand":"npm run build","outputDirectory":"dist","regions":["hnd1"],"rewrites":[{"source":"/s/:slug","destination":"/index.html"},{"source":"/admin","destination":"/admin.html"}],"headers":[{"source":"/(.*)","headers":[{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"},{"key":"X-Frame-Options","value":"DENY"}]}]}
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "regions": [
+    "hnd1"
+  ],
+  "rewrites": [
+    {
+      "source": "/s/:slug",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
+      ]
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/notifications",
+      "schedule": "0 0 * * *"
+    }
+  ],
+  "functions": {
+    "api/notifications.js": {
+      "maxDuration": 60
+    }
+  }
+}
