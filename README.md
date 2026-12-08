@@ -83,3 +83,5 @@ Bot Token、Supabase server key、CRON_SECRET 請設為 Secret/Sensitive，僅�
 ## 管理台登入回跳修正
 
 Supabase signInWithOtp 的 emailRedirectTo 必須放在 options 內；修正後登入信導向 /admin。舊連結若仍在根路徑帶有登入 hash/code，auth-redirect.js 會在同源轉送到 /admin 讓 Supabase SDK 完成 session，不記錄或傳送登入資訊至其他來源。寄信限流會顯示中文提示，不自動重寄。
+
+管理台改用 Supabase Auth Email＋密碼登入，不再寄送 magic link。既有帳號需透過受信任的管理員流程設定密碼；密碼不寫入程式碼或前端環境變數。店家授權仍由 business_private 的管理員與成員資料決定。
